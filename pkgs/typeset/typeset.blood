@@ -1,0 +1,136 @@
+namespace typeset
+
+/// The measure a paragraph is set into. Widths arrive in centipixels (1/100 px).
+@derive(Copy)
+pub struct Measure {
+    /// width of one space
+    space: u32
+    /// the column width
+    width: u32
+}
+
+/// One set line: the index of its last word, and the stretch added to each gap.
+@derive(Copy)
+pub struct Line {
+    /// index of the last word on this line
+    last: u32
+    /// centipixels added to every gap on the line; negative means shrink
+    extra: i32
+}
+
+/// A set paragraph, with the cost of both ways of setting it.
+pub struct Setting {
+    lines: Vec<Line>
+    optimal: u64
+    greedy: u64
+}
+
+/// TeX's badness: how loose a line is, on a 0..10000 scale.
+pub fn badness(used: u64, width: u64) -> f64 {
+    if used > width {
+        return 10000.0
+    }
+    let short = (width - used).to_f64()
+    let r = short / width.to_f64()
+    let b = 100.0 * r * r * r
+    if b > 10000.0 { 10000.0 } else { b }
+}
+
+/// TeX charges every line a flat penalty, so a paragraph of many lines costs more.
+fn demerits(b: f64) -> f64 {
+    let t = 10.0 + b
+    t * t
+}
+
+/// A last line this short is a widow: worth 40000 demerits to avoid.
+fn tail(b: f64, used: u64, width: u64, words: u64) -> f64 {
+    let fill = used.to_f64() / width.to_f64()
+    if words < 2 || fill < 0.25 { 40000.0 + demerits(b) } else { 0.0 }
+}
+
+/// What a browser does: fill each line until the next word would overflow.
+pub fn greedy_score(widths: Vec<u32>, m: Measure) -> u64 {
+    let n = widths.len()
+    let wmax = m.width.to_u64()
+    let wsp = m.space.to_u64()
+    let total: f64 = 0.0
+    let i: u64 = 0
+    while i < n {
+        let sum: u64 = 0
+        let last: u64 = i
+        let jj: u64 = i
+        while jj < n {
+            let gap = if jj > i { wsp } else { 0 }
+            let w = sum + widths[jj].to_u64() + gap
+            if w > wmax && jj > i { break }
+            sum = w
+            last = jj
+            jj += 1
+        }
+        let b = badness(sum, wmax)
+        let d = if last + 1 >= n {
+            tail(b, sum, wmax, last - i + 1)
+        } else {
+            demerits(b)
+        }
+        total += d
+        i = last + 1
+    }
+    total.to_u64()
+}
+
+/// The cheapest total demerits over every way of breaking the paragraph.
+pub fn set(widths: Vec<u32>, m: Measure) -> Setting {
+    let n = widths.len()
+    let wmax = m.width.to_u64()
+    let wsp = m.space.to_u64()
+    let best = Vec.filled<f64>(n + 1, 1.0e18)
+    let pick = Vec.filled<u32>(n + 1, 0)
+    best[n] = 0.0
+    let k: u64 = n
+    while k > 0 {
+        k -= 1
+        let sum: u64 = 0
+        let jj: u64 = k
+        while jj < n {
+            sum += widths[jj].to_u64()
+            let used = sum + (jj - k) * wsp
+            if used > wmax && jj > k { break }
+            let b = badness(used, wmax)
+            let d = if jj + 1 >= n {
+                tail(b, used, wmax, jj - k + 1)
+            } else {
+                demerits(b)
+            }
+            let cand = d + best[jj + 1]
+            if cand < best[k] {
+                best[k] = cand
+                pick[k] = jj.to_u32()
+            }
+            jj += 1
+        }
+    }
+    let lines: Vec<Line> = []
+    let at: u64 = 0
+    while at < n {
+        let e = pick[at]
+        let j2 = e.to_u64()
+        let nat: u64 = 0
+        let q: u64 = at
+        while q <= j2 {
+            nat += widths[q].to_u64()
+            q += 1
+        }
+        let gaps = j2 - at
+        let natural = nat + gaps * wsp
+        let extra: i32 = if gaps == 0 {
+            0
+        } else {
+            let diff = wmax.to_i64() - natural.to_i64()
+            (diff / gaps.to_i64()).to_i32()
+        }
+        lines.push(Line { last: e, extra: extra })
+        at = j2 + 1
+    }
+    Setting { lines: lines, optimal: best[0].to_u64(), greedy: greedy_score(widths, m) }
+}
