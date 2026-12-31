@@ -1,6 +1,9 @@
 # GitHub's linguist has no entry for Blood yet, so it drops every .blood file
-# and labels this repository from the one stylesheet it recognises. Blood is
-# most of the code here, so rather than claim the site is 100% CSS, keep the
-# language bar empty until linguist learns the language.
+# and then labels this repository from whichever small file it does recognise:
+# the stylesheet, the 7 KB driver script, the build script. Blood is most of
+# the code here, so keep the language bar empty rather than name the project
+# after its CSS or its JavaScript. Drop this file once linguist knows Blood.
 *.blood linguist-language=Blood linguist-detectable=true
-site/static/style.css linguist-detectable=false linguist-vendored
+site/static/style.css linguist-detectable=false
+site/static/main.js linguist-detectable=false
+build.sh linguist-detectable=false
