@@ -1,0 +1,6 @@
+Package {
+    name: "site"
+    version: "0.1.0"
+    entry: "site.main"
+    deps: [Dep { name: "typeset" }]
+}
