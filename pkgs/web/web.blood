@@ -1,0 +1,25 @@
+namespace web
+
+/// Set one paragraph from measured word widths, for the browser to lay out.
+///
+/// `out` is written as [optimal, greedy, line count, then (last word, stretch)
+/// per line]; the stretch is a signed centipixel count in the same slot.
+@export("set_paragraph")
+pub fn set_paragraph(widths: [u32], space: u32, width: u32, mut out: [u32]) -> u32 {
+    let m = typeset.Measure { space: space, width: width }
+    let s = typeset.set(widths.to_vec(), m)
+    let n = s.lines.len()
+    if out.len() < 3 + 2 * n {
+        return 0
+    }
+    out[0] = s.optimal.to_u32()
+    out[1] = s.greedy.to_u32()
+    out[2] = n.to_u32()
+    let i: u64 = 0
+    for line in s.lines {
+        out[3 + 2 * i] = line.last
+        out[4 + 2 * i] = line.extra.to_u32()
+        i += 1
+    }
+    n.to_u32()
+}
