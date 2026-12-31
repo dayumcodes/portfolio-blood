@@ -1,0 +1,45 @@
+namespace typeset
+
+test "badness is zero on a full measure and rises as lines loosen" {
+    assert badness(1000, 1000) == 0.0
+    assert badness(900, 1000) < badness(700, 1000)
+    assert badness(1200, 1000) == 10000.0
+}
+
+test "greedy leaves a widow, optimal does not" {
+    let ws: Vec<u32> = [1900, 1900, 300]
+    let m = Measure { space: 100, width: 4000 }
+    let o = set(ws, m)
+    assert o.greedy > 30000
+    assert o.optimal < 1000
+    assert o.lines.len() == 2
+}
+
+test "optimal never scores worse than greedy" {
+    let ws: Vec<u32> = [420, 180, 610, 240, 300, 90, 510, 260, 700, 150, 330, 480]
+    let m = Measure { space: 90, width: 2000 }
+    let o = set(ws, m)
+    assert o.optimal <= o.greedy
+    assert o.lines.len() > 0
+}
+
+test "every word lands on exactly one line" {
+    let ws: Vec<u32> = [500, 500, 500, 500, 500, 500, 500]
+    let m = Measure { space: 100, width: 2100 }
+    let o = set(ws, m)
+    let seen: u64 = 0
+    for line in o.lines {
+        seen = line.last.to_u64() + 1
+    }
+    assert seen == 7
+}
+
+test "a line's stretch closes the measure" {
+    let ws: Vec<u32> = [500, 500, 500]
+    let m = Measure { space: 100, width: 2000 }
+    let o = set(ws, m)
+    let l = o.lines[0]
+    let natural = 1500 + 2 * 100
+    let got = natural + 2 * l.extra.to_i64()
+    assert got >= 1990 && got <= 2000
+}
