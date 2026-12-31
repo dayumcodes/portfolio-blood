@@ -1,0 +1,174 @@
+namespace site
+
+/// Escape the five characters that would otherwise break out of text or an attribute.
+pub fn esc(s: str) -> str {
+    let out = ""
+    for ch in s.chars() {
+        if ch == '&' {
+            out.push("&amp;")
+        } else if ch == '<' {
+            out.push("&lt;")
+        } else if ch == '>' {
+            out.push("&gt;")
+        } else if ch == '"' {
+            out.push("&quot;")
+        } else if ch == '\'' {
+            out.push("&#39;")
+        } else {
+            out.push_char(ch)
+        }
+    }
+    out
+}
+
+/// How many words the page carries, counted by the program that emitted it.
+pub fn words(s: str) -> u64 {
+    let n: u64 = 0
+    for w in s.split(" ") {
+        if !w.trim().is_empty() {
+            n += 1
+        }
+    }
+    n
+}
+
+fn refs_html(refs: Vec<Ref>) -> str {
+    let out = ""
+    if refs.len() > 0 {
+        out.push("<p class=\"work__refs\">")
+        for r in refs {
+            out.push("<a href=\"${esc(r.href)}\">${esc(r.label)}</a>")
+        }
+        out.push("</p>")
+    }
+    out
+}
+
+fn work_html(work: Vec<Work>) -> str {
+    let out = ""
+    let i: u64 = 1
+    for w in work {
+        let num = if i < 10 { "0${i}" } else { "${i}" }
+        out.push("<li class=\"work__item\">")
+        out.push("<p class=\"work__n\" aria-hidden=\"true\">${num}</p>")
+        out.push("<div class=\"work__body\">")
+        out.push("<h3 class=\"work__title\">${esc(w.title)}</h3>")
+        out.push("<p class=\"work__sum\">${esc(w.summary)}</p>")
+        out.push("<p class=\"work__stack\">${esc(w.stack)}</p>")
+        out.push(refs_html(w.refs))
+        out.push("</div>")
+        out.push("<p class=\"work__year\">${esc(w.year)}</p>")
+        out.push("</li>")
+        i += 1
+    }
+    out
+}
+
+fn craft_html(items: Vec<str>) -> str {
+    let out = "<ul class=\"craft\">"
+    for it in items {
+        out.push("<li>${esc(it)}</li>")
+    }
+    out.push("</ul>")
+    out
+}
+
+fn facts_html(facts: Vec<Ref>) -> str {
+    let out = "<dl class=\"facts\">"
+    for f in facts {
+        out.push("<div class=\"facts__row\"><dt>${esc(f.label)}</dt><dd>${esc(f.href)}</dd></div>")
+    }
+    out.push("</dl>")
+    out
+}
+
+fn colophon_html(paras: Vec<str>) -> str {
+    let out = ""
+    for p in paras {
+        out.push("<p>${esc(p)}</p>")
+    }
+    out
+}
+
+pub fn render(p: Page) -> str {
+    let body_words = words(p.specimen) + words(p.deck)
+    for w in p.work {
+        body_words += words(w.summary)
+    }
+    let out = ""
+    out.push("<!doctype html>\n<html lang=\"en\">\n<head>\n")
+    out.push("<meta charset=\"utf-8\">\n")
+    out.push("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+    out.push("<title>${esc(p.name)} — ${esc(p.role)}</title>\n")
+    out.push("<meta name=\"description\" content=\"${esc(p.name)}, ${esc(p.role)} in ${esc(p.place)}. ${esc(p.deck)}\">\n")
+    out.push("<meta name=\"color-scheme\" content=\"light\">\n")
+    out.push("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n")
+    out.push("<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n")
+    out.push("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..500&family=IBM+Plex+Mono:wght@400;500&display=swap\">\n")
+    out.push("<link rel=\"icon\" href=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1e9'/%3E%3Crect x='6' y='9' width='20' height='2' fill='%23191713'/%3E%3Crect x='6' y='15' width='20' height='2' fill='%23191713'/%3E%3Crect x='6' y='21' width='13' height='2' fill='%238c1c13'/%3E%3C/svg%3E\">\n")
+    out.push("<link rel=\"stylesheet\" href=\"style.css\">\n")
+    out.push("</head>\n<body>\n")
+    out.push("<header class=\"masthead\">\n")
+    out.push("<p class=\"masthead__name\">${esc(p.name)}</p>\n")
+    out.push("<p class=\"masthead__place\">${esc(p.place)}</p>\n")
+    out.push("<p class=\"masthead__mail\"><a href=\"mailto:${esc(p.email)}\">${esc(p.email)}</a></p>\n")
+    out.push("</header>\n<main>\n")
+    out.push("<section class=\"hero\">\n")
+    out.push("<div class=\"hero__lead\">\n")
+    out.push("<h1 class=\"hero__name\">${esc(p.name)}</h1>\n")
+    out.push("<p class=\"hero__role\">${esc(p.role)}</p>\n")
+    out.push("<p class=\"hero__deck\">${esc(p.deck)}</p>\n")
+    out.push("</div>\n")
+    out.push(facts_html(p.facts))
+    out.push("</section>\n")
+    out.push("<section class=\"hero__fig\">\n")
+    out.push("<figure class=\"specimen\" data-specimen>\n")
+    out.push("<div class=\"specimen__rule\"><span>Fig. 1</span><span class=\"specimen__measure\">Set by Blood</span></div>\n")
+    out.push("<p class=\"specimen__text\" data-set=\"optimal\">${esc(p.specimen)}</p>\n")
+    out.push("<figcaption class=\"specimen__note\"><span data-stats>Setting…</span><button type=\"button\" class=\"specimen__toggle\" data-mode>Set this greedily instead</button></figcaption>\n")
+    out.push("</figure>\n")
+    out.push("</section>\n")
+    out.push("<section class=\"section\" id=\"work\">\n")
+    out.push("<h2 class=\"section__head\"><span class=\"section__n\">I</span>Selected work</h2>\n")
+    out.push("<ol class=\"work\">${work_html(p.work)}</ol>\n")
+    out.push("</section>\n")
+    out.push("<section class=\"section\" id=\"craft\">\n")
+    out.push("<h2 class=\"section__head\"><span class=\"section__n\">II</span>What I work with</h2>\n")
+    out.push(craft_html(p.craft))
+    out.push("</section>\n")
+    out.push("<section class=\"section section--colophon\" id=\"colophon\">\n")
+    out.push("<h2 class=\"section__head\"><span class=\"section__n\">III</span>Colophon</h2>\n")
+    out.push("<div class=\"colophon__text\">${colophon_html(p.colophon)}</div>\n")
+    out.push("<table class=\"figures\">\n<caption>Measured in this browser, just now</caption>\n")
+    out.push("<tbody>\n")
+    out.push("<tr><th scope=\"row\">Words set</th><td data-fig=\"words\">—</td></tr>\n")
+    out.push("<tr><th scope=\"row\">Lines</th><td data-fig=\"lines\">—</td></tr>\n")
+    out.push("<tr><th scope=\"row\">Demerits, Blood</th><td data-fig=\"optimal\">—</td></tr>\n")
+    out.push("<tr><th scope=\"row\">Demerits, greedy</th><td data-fig=\"greedy\">—</td></tr>\n")
+    out.push("<tr><th scope=\"row\">Wasm module</th><td data-fig=\"wasm\">—</td></tr>\n")
+    out.push("</tbody>\n</table>\n")
+    out.push("</section>\n")
+    out.push("</main>\n")
+    out.push("<footer class=\"footer\">\n")
+    out.push("<p class=\"footer__line\">${esc(p.name)} · ${esc(p.place)}</p>\n")
+    out.push("<p class=\"footer__links\"><a href=\"mailto:${esc(p.email)}\">Email</a><a href=\"${esc(p.github)}\">GitHub</a><a href=\"${esc(p.linkedin)}\">LinkedIn</a></p>\n")
+    out.push("<p class=\"footer__set\">Set in Newsreader and IBM Plex Mono. Typeset in your browser by Blood. ${body_words} words of prose in the data.</p>\n")
+    out.push("</footer>\n")
+    out.push("<script src=\"main.js\" type=\"module\"></script>\n")
+    out.push("</body>\n</html>\n")
+    out
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        let html = render(page())
+        std.sys.write_text("dist/index.html", html)?
+        std.sys.Stdio.write_out("wrote dist/index.html (${html.len()} bytes)\n")?
+        0
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("could not write dist/index.html")
+            1
+        },
+    }
+}
