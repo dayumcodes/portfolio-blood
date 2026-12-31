@@ -23,7 +23,7 @@ The stylesheet and the ~150 lines of JavaScript that drive the module are in
 # Blood 0.0.28 and Clang 16+ (wasm-ld) are needed
 curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
-./build.sh
+sh build.sh
 python3 -m http.server -d dist 8000
 ```
 
