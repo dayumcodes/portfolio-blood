@@ -1,0 +1,109 @@
+namespace site
+
+/// A link printed beside a project.
+pub struct Ref {
+    label: str
+    href: str
+}
+
+/// One entry in Selected work.
+pub struct Work {
+    title: str
+    year: str
+    summary: str
+    stack: str
+    refs: Vec<Ref>
+}
+
+/// The page's prose, held as data so the markup is emitted, never typed by hand.
+pub struct Page {
+    name: str
+    role: str
+    place: str
+    email: str
+    github: str
+    linkedin: str
+    deck: str
+    specimen: str
+    facts: Vec<Ref>
+    work: Vec<Work>
+    craft: Vec<str>
+    colophon: Vec<str>
+}
+
+pub fn page() -> Page {
+    let work: Vec<Work> = [
+        Work {
+            title: "RampRush",
+            year: "2025–26",
+            summary: "A browser 3D racing game: you chase a swerving flatbed and climb its ramp. Three difficulty tiers of AI rivals, and paid multiplayer lobbies joined by a four-character room code. Built and launched with a co-founder.",
+            stack: "Three.js · Node · Postgres · Stripe",
+            refs: [Ref { label: "tryramprush.com", href: "https://tryramprush.com" }]
+        },
+        Work {
+            title: "Learnesis",
+            year: "2026",
+            summary: "A learning platform on Frappe: courses, cohorts, an instructor marketplace with payouts and splits, paid module unlocks, company seats and verified certificates. Built with the team at TechXoetic.",
+            stack: "Frappe · Python · Vue · Stripe · Razorpay",
+            refs: []
+        },
+        Work {
+            title: "Orbit",
+            year: "2025",
+            summary: "An AI chat app in the browser, with Google sign-in, saved threads and streaming replies, on a free-tier stack I run end to end.",
+            stack: "React · Node · Postgres · Groq",
+            refs: [Ref { label: "orbit-chat-po6w.onrender.com", href: "https://orbit-chat-po6w.onrender.com" }]
+        },
+        Work {
+            title: "GlanceBar",
+            year: "2025",
+            summary: "A Windows dock written from the ground up: work, game and focus layouts, a command palette, project launchers, media and hardware controls. Packaged with an installer that CI builds on every push.",
+            stack: "Electron · Node · Windows APIs",
+            refs: []
+        },
+        Work {
+            title: "ScreenMirror",
+            year: "2025",
+            summary: "Turns an Android phone into a second monitor for a Windows machine over the local network: a host app, a client app, and the pairing that holds them together.",
+            stack: "Kotlin · Node · WebRTC",
+            refs: []
+        },
+        Work {
+            title: "Job-search MCP server",
+            year: "2025",
+            summary: "A Python server on the official MCP SDK, exposing five tools: live job search across two free boards, and an application tracker over a local database. Written to learn the protocol by using it.",
+            stack: "Python · MCP · SQLite",
+            refs: []
+        }
+    ]
+    let craft: Vec<str> = [
+        "Python", "FastAPI", "Django", "TypeScript", "React", "Next.js",
+        "React Native", "Node", "Express", "WebSockets", "PostgreSQL",
+        "MongoDB", "Redis", "Docker", "CI/CD", "Azure", "Rust", "Win32"
+    ]
+    let facts: Vec<Ref> = [
+        Ref { label: "Currently", href: "Software engineer, TechXoetic" },
+        Ref { label: "Before", href: "Systems engineer, Infosys, 2022–24" },
+        Ref { label: "Based", href: "Kanpur, India" },
+        Ref { label: "Open to", href: "Remote roles, anywhere" }
+    ]
+    let colophon: Vec<str> = [
+        "This page is set in the browser by a paragraph breaker written in Blood, compiled to WebAssembly and shipped as an 11 KB module. It measures every word, weighs every legal break against TeX's badness curve, and picks the arrangement with the fewest demerits; the lines you are reading are the ones it chose, justified to the exact measure, and it sets them again whenever the column changes width.",
+        "The markup you are reading was emitted at build time by a second Blood program, from the data in this repository. Nothing on this page was typed into an HTML file by hand.",
+        "The two numbers below are the point. A browser breaks lines greedily, one line at a time, and takes whatever is left at the end of the paragraph. Blood looks at the whole paragraph and can spend a little looseness early to avoid a bad line late. When the gap between the two numbers is wide, you can see it in the type."
+    ]
+    Page {
+        name: "Mohammed Fuzail"
+        role: "AI application engineer"
+        place: "Kanpur, India"
+        email: "mfuzail7820@gmail.com"
+        github: "https://github.com/dayumcodes"
+        linkedin: "https://linkedin.com/in/mohammed-fuzail-2k24"
+        deck: "Four and a half years of shipping web and mobile software, most of it with an LLM inside it: assistants that answer from a client's own catalogue, retrieval and tool calling behind them, and the unglamorous plumbing that makes them hold up in production."
+        specimen: "I build the part of an AI product that has to survive contact with real users: the retrieval that returns the right paragraph, the tool call that does not lie about what it did, the interface that tells someone when the model is guessing. Most of that work is unglamorous. A prompt is a page of text until something measures whether it worked, and a demo is a demo until a stranger can use it on a bad connection. I work in Python and TypeScript, I ship to Azure and to a free tier when that is what the budget allows, and I have spent four years learning where a language model earns its place and where it quietly makes things worse."
+        facts: facts
+        work: work
+        craft: craft
+        colophon: colophon
+    }
+}
