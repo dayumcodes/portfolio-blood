@@ -1,0 +1,6 @@
+# GitHub's linguist has no entry for Blood yet, so it drops every .blood file
+# and labels this repository from the one stylesheet it recognises. Blood is
+# most of the code here, so rather than claim the site is 100% CSS, leave the
+# language bar empty until linguist learns the language.
+*.blood linguist-language=Blood linguist-detectable=true
+site/static/style.css linguist-detectable=false
