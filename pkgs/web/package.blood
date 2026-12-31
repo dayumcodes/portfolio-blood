@@ -1,0 +1,5 @@
+Package {
+    name: "web"
+    deps: [Dep { name: "typeset" }]
+    ffi: Ffi { symbols: ["set_paragraph"] }
+}
